@@ -10,6 +10,24 @@ KEYS = ('TUMBLR_CONSUMER_KEY', 'TUMBLR_CONSUMER_SECRET',
         'TUMBLR_OAUTH_TOKEN', 'TUMBLR_OAUTH_TOKEN_SECRET')
 
 
+def initialize_tags():
+    """Create editable tags.toml once; never overwrite user changes."""
+    source = ROOT / 'tags.toml.example'
+    destination = ROOT / 'tags.toml'
+    if destination.exists():
+        print('Existing tags.toml preserved.')
+        return
+    if not source.is_file():
+        raise SystemExit('Missing tags.toml.example; cannot initialize tags')
+    try:
+        with destination.open('x', encoding='utf-8') as stream:
+            stream.write(source.read_text(encoding='utf-8'))
+    except FileExistsError:
+        print('Existing tags.toml preserved.')
+    else:
+        print('Created tags.toml; edit it to configure common and platform tags.')
+
+
 def parse_env(text):
     values = {}
     for line in text.splitlines():
@@ -21,6 +39,7 @@ def parse_env(text):
 
 
 def main():
+    initialize_tags()
     old = parse_env(DEST.read_text()) if DEST.exists() else {}
     if DEST.exists():
         print('Existing .env found. Press Enter to keep a value.')

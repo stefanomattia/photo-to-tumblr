@@ -18,6 +18,7 @@ from urllib.parse import urlparse, parse_qs
 from PIL import Image
 import pytumblr
 from dotenv import load_dotenv
+from tags import load_tags
 from playwright.sync_api import sync_playwright
 
 BASE = Path(__file__).resolve().parent
@@ -114,6 +115,8 @@ def main():
     args = parser.parse_args()
     try:
         load_dotenv(BASE / '.env')
+        tags = load_tags('instagram')
+        print('Tumblr tags:', ', '.join(tags) if tags else '(none)')
         blog = os.getenv("TUMBLR_BLOG", "").strip().lower()
         if not blog:
             raise RuntimeError("TUMBLR_BLOG is required in .env")
@@ -156,7 +159,7 @@ def main():
             image_path.write_bytes(content)
             print('[4/4] Uploading to Tumblr ({})...'.format(state), flush=True)
             result = client.create_photo(blog, state=state, format='html',
-                                         caption=caption, data=str(image_path))
+                                         caption=caption, tags=tags, data=str(image_path))
         print('Tumblr response:', json.dumps(result, indent=2, ensure_ascii=False))
         if not isinstance(result, dict) or not result.get('id'):
             raise RuntimeError('Tumblr returned no post ID; inspect account before retrying')

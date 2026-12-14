@@ -8,3 +8,4 @@ __pycache__/
 .instagram_browser_profile/
 .flickr_tumblr_history.sqlite*
 .DS_Store
+tags.toml
