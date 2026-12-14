@@ -14,7 +14,7 @@ Command-line tools to preview, draft, or queue attributed photographs from Flick
 Clone the repository (replace the placeholder with its actual GitHub URL):
 
 ```sh
-git clone https://github.com/YOUR_USERNAME/photo-to-tumblr.git
+git clone https://github.com/stefanomattia/photo-to-tumblr.git
 cd photo-to-tumblr
 python3 -m venv .venv
 source .venv/bin/activate
