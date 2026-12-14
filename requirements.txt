@@ -1,0 +1,5 @@
+beautifulsoup4
+Pillow
+playwright==1.60.0
+PyTumblr
+python-dotenv

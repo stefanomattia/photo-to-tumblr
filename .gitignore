@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.py[cod]
+.flickr_browser_profile/
+.instagram_browser_profile/
+.flickr_tumblr_history.sqlite*
+.DS_Store
