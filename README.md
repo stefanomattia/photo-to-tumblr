@@ -70,6 +70,41 @@ python instagram_extractor.py --login
 
 Sign in within the Playwright Chromium window, complete any verification, then return to Terminal and press Enter to close the browser and save the session. Profiles are stored locally in `.flickr_browser_profile/` and `.instagram_browser_profile/`. Do not commit them. If a session expires, repeat the relevant `--login` command.
 
+## Tag configuration
+
+Both uploaders automatically read tags from `tags.toml` in the project directory. The file has three sections: `[common]` for tags on every post, `[flickr]` for Flickr uploads, and `[instagram]` for Instagram uploads. Tags are applied to both Tumblr drafts and queued posts; preview mode shows the tags without posting.
+
+Running `python setup.py` creates `tags.toml` from `tags.toml.example` if the file does not already exist. Existing tag settings are never overwritten. You can also initialize it manually:
+
+```sh
+cp tags.toml.example tags.toml
+```
+
+Edit `tags.toml` to suit your preferences:
+
+```toml
+[common]
+tags = [
+    "uploaded with photo-to-tumblr",
+    "photography"
+]
+
+[flickr]
+tags = ["flickr", "film photography"]
+
+[instagram]
+tags = ["instagram", "if you leave"]
+```
+
+- Each quoted entry is **one tag**, including phrases with spaces such as `"if you leave"`.
+- The leading `#` is optional; the loader removes it automatically. You do not need to type hashtags in the configuration.
+- Common and source-specific tags are combined in order; duplicates are removed case-insensitively and blank entries are ignored.
+- `"uploaded with photo-to-tumblr"` is the provided default, but you can edit or remove it.
+- If `tags.toml` is absent, the loader uses the default tag. If the file exists but contains invalid TOML or invalid tag lists, the upload stops with an error rather than posting with unintended tags.
+- Keep your personal `tags.toml` out of Git; commit `tags.toml.example` so new installations have a template.
+
+On Python 3.9 or 3.10, the loader needs `tomli`; add `tomli>=2.0; python_version < "3.11"` to `requirements.txt` if it is not already present. Python 3.11+ uses the standard-library `tomllib`.
+
 ## Usage
 
 Replace the **placeholder** photo IDs and shortcodes below with real URLs. The examples are intentionally not links to real photographs.
@@ -144,4 +179,4 @@ Then use, for example, `fq "FLICKR_PHOTO_URL"`, `ig "INSTAGRAM_POST_URL"`, or `i
 
 ## Privacy and repository hygiene
 
-Keep `.env`, `.venv/`, `.flickr_browser_profile/`, and `.instagram_browser_profile/` out of Git. Verify with `git status` and `git check-ignore -v .env`. Check public files for personal names, blog names, real photo URLs, and credentials before publishing. Removing them from the latest files does not erase older Git commit history.
+Keep `.env`, `tags.toml`, `.venv/`, `.flickr_browser_profile/`, and `.instagram_browser_profile/` out of Git. Verify with `git status` and `git check-ignore -v .env`. Check public files for personal names, blog names, real photo URLs, and credentials before publishing. Removing them from the latest files does not erase older Git commit history.
