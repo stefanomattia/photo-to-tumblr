@@ -31,7 +31,7 @@ def extract(url):
     result = subprocess.run([sys.executable, str(BASE / 'instagram_extractor.py'), url],
                             stdout=subprocess.PIPE, text=True, timeout=150)
     if result.returncode:
-        raise RuntimeError('Instagram extraction failed; see messages above')
+        raise RuntimeError('Instagram extraction failed; see the specific error above')
     data = json.loads(result.stdout)
     print('[1/4] Extraction complete.', flush=True)
     requested = url.replace('\\?', '?').replace('\\=', '=')

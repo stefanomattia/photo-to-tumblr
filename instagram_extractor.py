@@ -20,9 +20,11 @@ def identity(url):
     # Accept URLs copied with shell-escaped query delimiters inside quotes.
     url = url.replace('\\?', '?').replace('\\=', '=')
     p = urlparse(url)
-    m = re.match(r'^/(p|reel)/([A-Za-z0-9_-]+)/?', p.path)
+    if p.hostname in ('instagram.com', 'www.instagram.com') and re.match(r'^/reels?(/|$)', p.path):
+        raise ValueError('Instagram Reels are not supported. Only static photo posts and photo carousels can be uploaded to Tumblr.')
+    m = re.match(r'^/p/([A-Za-z0-9_-]+)/?', p.path)
     if p.hostname not in ('instagram.com', 'www.instagram.com') or not m:
-        raise ValueError('Expected an Instagram /p/ or /reel/ URL')
+        raise ValueError('Unsupported Instagram URL. Please provide a photo post or photo carousel URL (/p/SHORTCODE/).')
     query = parse_qs(p.query)
     if 'img_index' not in query and ('img_index' in p.query or 'img_index' in p.path):
         raise ValueError('Malformed img_index parameter; refusing to select the first photo')
@@ -30,8 +32,8 @@ def identity(url):
     if not raw_index.isdecimal() or not 1 <= int(raw_index) <= 50:
         raise ValueError('img_index must be an integer between 1 and 50')
     index = int(raw_index)
-    base = 'https://www.instagram.com/{}/{}/'.format(*m.groups())
-    return m.group(2), base + ('?img_index=' + str(index) if index > 1 else ''), index
+    base = 'https://www.instagram.com/p/{}/'.format(m.group(1))
+    return m.group(1), base + ('?img_index=' + str(index) if index > 1 else ''), index
 
 def embedded_username(soup, image_paths, shortcode):
     """Find post owner in structured JSON, excluding unrelated accounts."""
@@ -237,6 +239,8 @@ def main():
     if not args.login and not args.url:
         parser.error('Provide a post URL or --login')
     try:
+        if not args.login:
+            identity(args.url)
         PROFILE.mkdir(parents=True, exist_ok=True, mode=0o700)
         with sync_playwright() as playwright:
             context = playwright.chromium.launch_persistent_context(str(PROFILE), headless=not (args.login or args.show_browser), viewport={'width': 1440, 'height': 1000})
