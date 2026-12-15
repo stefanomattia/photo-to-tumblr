@@ -11,7 +11,7 @@ Command-line tools to preview, draft, or queue attributed photographs from Flick
 
 ## Installation
 
-Clone the repository (replace the placeholder with its actual GitHub URL):
+Clone the repository and install the required dependencies:
 
 ```sh
 git clone https://github.com/stefanomattia/photo-to-tumblr.git
