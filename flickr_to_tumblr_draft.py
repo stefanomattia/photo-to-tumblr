@@ -291,7 +291,7 @@ def main():
                 raise RuntimeError('No image could be downloaded; no Tumblr post created')
             print('[4/4] Uploading to Tumblr ({})...'.format(state), flush=True)
             result = client.create_photo(blog, state=state, format='html',
-                                         caption=caption, tags=tags, data=str(path))
+                                         caption=caption, tags=tags, link=photo['photo_page_url'], data=str(path))
             print('Tumblr response:', json.dumps(result, indent=2))
             if not isinstance(result, dict) or not result.get('id'):
                 raise RuntimeError('Tumblr returned no post ID; inspect account before retrying')

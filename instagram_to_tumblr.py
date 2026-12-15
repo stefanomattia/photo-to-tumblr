@@ -159,7 +159,7 @@ def main():
             image_path.write_bytes(content)
             print('[4/4] Uploading to Tumblr ({})...'.format(state), flush=True)
             result = client.create_photo(blog, state=state, format='html',
-                                         caption=caption, tags=tags, data=str(image_path))
+                                         caption=caption, tags=tags, link=photo['post_url'], data=str(image_path))
         print('Tumblr response:', json.dumps(result, indent=2, ensure_ascii=False))
         if not isinstance(result, dict) or not result.get('id'):
             raise RuntimeError('Tumblr returned no post ID; inspect account before retrying')
