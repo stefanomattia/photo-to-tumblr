@@ -113,13 +113,13 @@ Replace the **placeholder** photo IDs and shortcodes below with real URLs. The e
 
 ```sh
 # Preview (no upload)
-python flickr_to_tumblr_draft.py "https://www.flickr.com/photos/EXAMPLE_USER/PHOTO_ID/"
+python flickr_to_tumblr.py "https://www.flickr.com/photos/EXAMPLE_USER/PHOTO_ID/"
 
 # Save as a Tumblr draft
-python flickr_to_tumblr_draft.py "https://www.flickr.com/photos/EXAMPLE_USER/PHOTO_ID/" --draft
+python flickr_to_tumblr.py "https://www.flickr.com/photos/EXAMPLE_USER/PHOTO_ID/" --draft
 
 # Add to the Tumblr queue
-python flickr_to_tumblr_draft.py "https://www.flickr.com/photos/EXAMPLE_USER/PHOTO_ID/" --queue
+python flickr_to_tumblr.py "https://www.flickr.com/photos/EXAMPLE_USER/PHOTO_ID/" --queue
 ```
 
 The Flickr extractor reads the photographer, photo title when available, and image sizes. Captions link to the photographer's Flickr profile and the original photograph, with the title italicised when present. The uploader attempts explicitly available sizes, largest first.
@@ -149,7 +149,7 @@ Add these functions to `~/.zshrc` if the repository is installed at `~/src/photo
 
 ```zsh
 fq() {
-  (cd "$HOME/src/photo-to-tumblr" && .venv/bin/python flickr_to_tumblr_draft.py "$1" --queue)
+  (cd "$HOME/src/photo-to-tumblr" && .venv/bin/python flickr_to_tumblr.py "$1" --queue)
 }
 ig() {
   (cd "$HOME/src/photo-to-tumblr" && .venv/bin/python instagram_to_tumblr.py "$1" --draft)
