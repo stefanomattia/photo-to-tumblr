@@ -70,7 +70,11 @@ python instagram_extractor.py --login
 
 Sign in within the Playwright Chromium window, complete any verification, then return to Terminal and press Enter to close the browser and save the session. Profiles are stored locally in `.flickr_browser_profile/` and `.instagram_browser_profile/`. Do not commit them. If a session expires, repeat the relevant `--login` command.
 
-## Tag configuration
+## Tag management
+
+There are two complementary ways to manage tags: configure tags for **new Flickr and Instagram uploads** in `tags.toml`, or use `tumblr_queue_tags.py` to **bulk-edit tags on existing queued posts**. Changing `tags.toml` does not retroactively update posts already in Tumblr.
+
+### Tags for new uploads (`tags.toml`)
 
 Both uploaders automatically read tags from `tags.toml` in the project directory. The file has three sections: `[common]` for tags on every post, `[flickr]` for Flickr uploads, and `[instagram]` for Instagram uploads. Tags are applied to both Tumblr drafts and queued posts; preview mode shows the tags without posting.
 
@@ -104,6 +108,39 @@ tags = ["instagram", "if you leave"]
 - Keep your personal `tags.toml` out of Git; commit `tags.toml.example` so new installations have a template.
 
 On Python 3.9 or 3.10, the loader needs `tomli`; add `tomli>=2.0; python_version < "3.11"` to `requirements.txt` if it is not already present. Python 3.11+ uses the standard-library `tomllib`.
+
+### Bulk editing tags on queued posts (`tumblr_queue_tags.py`)
+
+Use `tumblr_queue_tags.py` to add or remove exact tags across **existing original posts in the Tumblr queue**. It uses the same `TUMBLR_BLOG` and OAuth credentials from `.env` as the uploaders, but does not use `tags.toml`: specify the desired changes on the command line. Published posts and drafts are not targeted, and reblogs are skipped after individual post inspection (including NPF reblogs).
+
+Run commands from the project directory with the virtual environment active. **Preview is the default**; nothing is edited unless you explicitly pass `--apply`.
+
+```sh
+# Preview adding a tag to original queued posts
+python tumblr_queue_tags.py --add "impermanence"
+
+# Apply the same change after reviewing the preview
+python tumblr_queue_tags.py --add "impermanence" --apply
+
+# Preview removing exact tags and adding replacements in one operation
+python tumblr_queue_tags.py \
+  --remove "if you leave" "uploaded with photo-to-tumblr" \
+  --add "visual poetry" "melancholy"
+
+# Limit a trial application to one matching original queued post
+python tumblr_queue_tags.py --add "impermanence" --limit 1 --apply
+
+# Only change original queued posts already carrying a specific tag
+python tumblr_queue_tags.py --only-if-tag "photography" --add "visual poetry"
+```
+
+- `--add TAG [TAG ...]` appends missing tags; `--remove TAG [TAG ...]` removes specified tags. Both can be combined. Existing unrelated tags are preserved.
+- Matching for removal, duplicate prevention and `--only-if-tag` is **exact and case-insensitive**, not substring matching. Multiword tags must be quoted; a leading `#` is optional.
+- `--only-if-tag TAG` restricts edits to posts already carrying that tag. `--limit N` restricts the number of matching posts selected for editing, not the number inspected.
+- Each run retrieves the queue and checks individual posts to exclude reblogs before selecting changes. The script prints the proposed before/after tags and the number of reblogs skipped.
+- With `--apply`, the script performs preflight checks, writes a timestamped `tumblr_queue_tags_backup_*.json` file before editing, verifies each edit, and checks queue order at the end. **A backup is not an automatic rollback**: stop and inspect any error before retrying.
+- For safety, test with `--limit 1 --apply` and inspect the resulting Tumblr post before running a large batch. Do not add an NPF-reblog override: the script intentionally leaves reblogs untouched.
+- Keep generated backup JSON files private and out of Git; they may contain post content and metadata.
 
 ## Usage
 
