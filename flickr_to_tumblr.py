@@ -15,6 +15,7 @@ import subprocess
 import sys
 import tempfile
 from urllib.parse import parse_qs, urlparse
+from urllib.request import Request, urlopen
 
 import pytumblr
 from playwright.sync_api import sync_playwright, TimeoutError as PlaywrightTimeout
@@ -162,29 +163,41 @@ def permission_confirmed():
 
 
 def download_displayed(context, candidates, destination, referer):
-    """Fetch a page-exposed image with the authenticated browser context."""
+    """Fetch a page-exposed image; fall back to urllib if Playwright fails."""
     for item in candidates:
-        print('Trying displayed image:', item['download_url'].split('?')[0], flush=True)
+        url = item['download_url']
+        print('Trying displayed image:', url.split('?')[0], flush=True)
+        content = None
         try:
-            response = context.request.get(item['download_url'],
-                                           headers={'Referer': referer}, timeout=30000)
-            if not response.ok:
-                print('  HTTP', response.status, flush=True)
-                continue
-            content = response.body()
-            if not 100 < len(content) <= MAX_BYTES:
-                print('  Invalid image size:', len(content), flush=True)
-                continue
-            sig = content[:12]
-            if not (sig.startswith(b'\xff\xd8\xff') or
-                    sig.startswith(b'\x89PNG\r\n\x1a\n') or
-                    (sig.startswith(b'RIFF') and sig[8:12] == b'WEBP')):
-                print('  Response is not a recognised image.', flush=True)
-                continue
-            destination.write_bytes(content)
-            return item, len(content)
+            response = context.request.get(url, headers={'Referer': referer}, timeout=30000)
+            if response.ok:
+                content = response.body()
+            else:
+                print('  Playwright HTTP', response.status, flush=True)
         except Exception as exc:
-            print('  Displayed image fetch failed:', str(exc)[:200], flush=True)
+            print('  Playwright image fetch failed:', str(exc)[:200], flush=True)
+
+        if content is None:
+            print('  Retrying with Python urllib...', flush=True)
+            try:
+                request = Request(url, headers={'Referer': referer, 'User-Agent': 'Mozilla/5.0'})
+                with urlopen(request, timeout=30) as response:
+                    content = response.read(MAX_BYTES + 1)
+            except Exception as exc:
+                print('  urllib image fetch failed:', str(exc)[:200], flush=True)
+                continue
+
+        if not 100 < len(content) <= MAX_BYTES:
+            print('  Invalid image size:', len(content), flush=True)
+            continue
+        sig = content[:12]
+        if not (sig.startswith(b'\xff\xd8\xff') or
+                sig.startswith(b'\x89PNG\r\n\x1a\n') or
+                (sig.startswith(b'RIFF') and sig[8:12] == b'WEBP')):
+            print('  Response is not a recognised image.', flush=True)
+            continue
+        destination.write_bytes(content)
+        return item, len(content)
     return None, None
 
 
